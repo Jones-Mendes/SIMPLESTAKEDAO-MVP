@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SimpleStakeDAO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              obsidian: "#13141a",
+              wine: "#a90448",
+              ember: "#fb3640",
+              amber: "#fda543",
+              mint: "#17c69b"
+            },
+            fontFamily: {
+              display: ["Space Grotesk", "sans-serif"]
+            },
+            boxShadow: {
+              aura: "0 24px 80px rgba(19, 20, 26, 0.45)",
+              panel: "0 18px 48px rgba(19, 20, 26, 0.28)"
+            },
+            keyframes: {
+              coinSpin: {
+                "0%": { transform: "translate(-50%, -50%) rotateY(0deg) rotateX(18deg)" },
+                "100%": { transform: "translate(-50%, -50%) rotateY(360deg) rotateX(18deg)" }
+              },
+              coinFloat: {
+                "0%, 100%": { transform: "translateY(0px)" },
+                "50%": { transform: "translateY(-10px)" }
+              },
+              coinGlow: {
+                "0%, 100%": { opacity: "0.45", transform: "scale(0.96)" },
+                "50%": { opacity: "0.9", transform: "scale(1.06)" }
+              },
+              stackDrift: {
+                "0%, 100%": { transform: "translateY(0px) rotate(-10deg)" },
+                "50%": { transform: "translateY(-6px) rotate(-7deg)" }
+              },
+              stackDriftRight: {
+                "0%, 100%": { transform: "translateY(0px) rotate(12deg)" },
+                "50%": { transform: "translateY(-8px) rotate(8deg)" }
+              },
+              runePulse: {
+                "0%, 100%": { textShadow: "0 0 12px rgba(23,198,155,0.28), 0 0 24px rgba(253,165,67,0.12)" },
+                "50%": { textShadow: "0 0 18px rgba(23,198,155,0.65), 0 0 36px rgba(253,165,67,0.32)" }
+              }
+            },
+            animation: {
+              coinSpin: "coinSpin 10s linear infinite",
+              coinFloat: "coinFloat 4.2s ease-in-out infinite",
+              coinGlow: "coinGlow 4.2s ease-in-out infinite",
+              stackDrift: "stackDrift 5.5s ease-in-out infinite",
+              stackDriftRight: "stackDriftRight 6.2s ease-in-out infinite",
+              runePulse: "runePulse 3.8s ease-in-out infinite"
+            }
+          }
+        }
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/frontend/styles.css" />
+  </head>
+  <body class="min-h-screen bg-obsidian font-display text-white antialiased">
+    <div class="background-orb background-orb-one"></div>
+    <div class="background-orb background-orb-two"></div>
+    <div class="background-grid"></div>
+
+    <main class="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+      <!-- Hero / resumo do protocolo -->
+      <section class="glass-panel overflow-hidden rounded-[2rem] border border-white/10 shadow-aura">
+        <div class="grid gap-8 px-5 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.9fr)] lg:items-end lg:px-10 lg:py-10">
+          <div class="space-y-6">
+            <div class="quick-badge">
+              SimpleStakeDAO Interface
+            </div>
+            <div class="space-y-4">
+              <h1 class="max-w-3xl text-4xl font-bold leading-none text-white sm:text-5xl lg:text-6xl">
+                Uma cabine de controle para stake, recompensa, NFT e governança em uma unica tela.
+              </h1>
+              <p class="max-w-2xl text-sm leading-7 text-white/70 sm:text-base">
+                Fluxo guiado por etapas: Conecte a MetaMask, verifique a rede e execute o fluxo principal do SimpleStakeDAO
+              </p>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-3">
+              <div class="stat-chip rounded-3xl px-4 py-4">
+                <p class="text-[11px] font-medium uppercase tracking-[0.24em] text-white/45">Rede alvo</p>
+                <p class="mt-3 text-lg font-semibold text-white">Sepolia</p>
+                <p class="mt-1 text-sm text-white/60">Chain 11155111</p>
+              </div>
+              <div class="stat-chip rounded-3xl px-4 py-4">
+                <p class="text-[11px] font-medium uppercase tracking-[0.24em] text-white/45">Fluxo</p>
+                <p class="mt-3 text-lg font-semibold text-white">Stake para votar</p>
+                <p class="mt-1 text-sm text-white/60">STK, NFT e DAO</p>
+              </div>
+              <div class="stat-chip rounded-3xl px-4 py-4">
+                <p class="text-[11px] font-medium uppercase tracking-[0.24em] text-white/45">Modo</p>
+                <p class="mt-3 text-lg font-semibold text-white">MetaMask</p>
+                <p class="mt-1 text-sm text-white/60">Sem signer local</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/6 p-5 shadow-panel backdrop-blur-xl sm:p-6">
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-wine via-ember to-amber"></div>
+            <div class="space-y-6">
+              <div class="section-header">
+                <p class="section-kicker text-mint">Inicio rapido</p>
+                <h2 class="section-title">Conecte e comece a operar</h2>
+                <p class="text-sm leading-6 text-white/65">
+                  A interface prioriza o estado da carteira e deixa a ordem do fluxo mais clara para reduzir erro operacional.
+                </p>
+              </div>
+
+              <ol class="space-y-3 text-sm text-white/75">
+                <li class="step-card rounded-2xl px-4 py-3">1. Conecte sua MetaMask na Sepolia.</li>
+                <li class="step-card rounded-2xl px-4 py-3">2. Revise os enderecos de contratos.</li>
+                <li class="step-card rounded-2xl px-4 py-3">3. Execute mint, approve, stake e governanca.</li>
+              </ol>
+
+              <div class="grid gap-3 sm:grid-cols-2">
+                <button
+                  id="connectButton"
+                  class="inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-wine via-ember to-amber px-5 py-4 text-sm font-bold uppercase tracking-[0.24em] text-white shadow-[0_20px_50px_rgba(251,54,64,0.28)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_24px_64px_rgba(251,54,64,0.34)]"
+                >
+                  Conectar carteira
+                </button>
+                <button
+                  id="disconnectButton"
+                  class="btn-ghost px-5 py-4 text-sm"
+                >
+                  Desconectar
+                </button>
+              </div>
+
+              <div class="info-card">
+                O deployer/owner continua sendo a conta ideal para testar mint de STK e NFT.
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Estado de conexao da carteira -->
+      <section class="connection-banner disconnected rounded-[1.75rem] border border-white/10 px-4 py-4 shadow-panel backdrop-blur-xl sm:px-6" id="connectionBanner">
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div class="banner-card">
+            <span class="banner-label">Modo de conexao</span>
+            <strong id="connectionMode" class="mt-2 block text-base font-semibold text-white">MetaMask nao conectada</strong>
+          </div>
+          <div class="banner-card">
+            <span class="banner-label">Chain esperado</span>
+            <strong id="expectedChainId" class="mt-2 block text-base font-semibold text-white">11155111</strong>
+          </div>
+          <div class="banner-card">
+            <span class="banner-label">Chain atual</span>
+            <strong id="currentChainId" class="mt-2 block text-base font-semibold text-white">-</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_380px]">
+        <div class="space-y-6">
+          <!-- Painel de status -->
+          <section class="glass-panel rounded-[1.75rem] border border-white/10 p-4 shadow-panel sm:p-6">
+            <div class="section-header-row mb-5">
+              <div class="section-header">
+                <p class="section-kicker text-mint">Status em tempo real</p>
+                <h2 class="section-title">Carteira e posicao atual</h2>
+              </div>
+              <p class="section-copy">
+                Use este painel para confirmar endereco, rede, saldo em ETH e impacto das operacoes sem sair do fluxo principal.
+              </p>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div class="metric-card rounded-[1.5rem] p-4">
+                <span class="label">Endereco</span>
+                <strong id="walletAddress" class="status-value mt-3 block text-base font-semibold text-white">Nao conectado</strong>
+              </div>
+              <div class="metric-card rounded-[1.5rem] p-4">
+                <span class="label">Rede</span>
+                <strong id="networkName" class="status-value mt-3 block text-base font-semibold text-white">-</strong>
+              </div>
+              <div class="metric-card rounded-[1.5rem] p-4">
+                <span class="label">Saldo ETH</span>
+                <strong id="walletBalance" class="status-value mt-3 block text-2xl font-semibold text-white">-</strong>
+              </div>
+              <div class="metric-card rounded-[1.5rem] p-4">
+                <span class="label">Saldo STK</span>
+                <strong id="tokenBalance" class="status-value mt-3 block text-2xl font-semibold text-white">-</strong>
+              </div>
+              <div class="metric-card rounded-[1.5rem] p-4">
+                <span class="label">Stake atual</span>
+                <strong id="stakedBalance" class="status-value mt-3 block text-2xl font-semibold text-white">-</strong>
+              </div>
+              <div class="metric-card rounded-[1.5rem] p-4">
+                <span class="label">Reward pendente</span>
+                <strong id="pendingReward" class="status-value mt-3 block text-2xl font-semibold text-white">-</strong>
+              </div>
+            </div>
+          </section>
+
+          <!-- Configuracao on-chain usada pelo frontend -->
+          <section class="glass-panel rounded-[1.75rem] border border-white/10 p-4 shadow-panel sm:p-6">
+            <div class="section-header-row mb-5">
+              <div class="section-header">
+                <p class="section-kicker text-amber">Setup</p>
+                <h2 class="section-title">Configuracao dos contratos</h2>
+              </div>
+              <button
+                id="saveConfigButton"
+                class="soft-button"
+              >
+                Salvar no navegador
+              </button>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+              <label class="field-group">
+                <span class="field-label">SimpleToken</span>
+                <input id="tokenAddressInput" type="text" placeholder="0x..." class="field-input" />
+              </label>
+              <label class="field-group">
+                <span class="field-label">ParticipationNFT</span>
+                <input id="nftAddressInput" type="text" placeholder="0x..." class="field-input" />
+              </label>
+              <label class="field-group">
+                <span class="field-label">Staking</span>
+                <input id="stakingAddressInput" type="text" placeholder="0x..." class="field-input" />
+              </label>
+              <label class="field-group">
+                <span class="field-label">SimpleDAO</span>
+                <input id="daoAddressInput" type="text" placeholder="0x..." class="field-input" />
+              </label>
+              <label class="field-group">
+                <span class="field-label">Chain ID esperado</span>
+                <input id="chainIdInput" type="text" placeholder="11155111" class="field-input" />
+              </label>
+              <label class="field-group">
+                <span class="field-label">Chainlink ETH/USD Feed</span>
+                <input id="ethUsdFeedInput" type="text" placeholder="0x..." class="field-input" />
+              </label>
+            </div>
+            <p class="mt-4 text-sm leading-6 text-white/55">
+              Os campos servem como fonte de verdade do frontend. Ao conectar a MetaMask, a interface tenta reaplicar os defaults salvos automaticamente.
+            </p>
+          </section>
+
+          <!-- Etapas operacionais do protocolo -->
+          <section class="grid gap-6 xl:grid-cols-12 xl:auto-rows-[minmax(250px,auto)]">
+            <article class="glass-panel action-card rounded-[1.75rem] border border-white/10 p-4 shadow-panel sm:p-6 xl:col-span-7">
+              <div class="mb-5 flex items-start justify-between gap-4">
+                <div>
+                  <p class="section-kicker text-amber">Etapa 1</p>
+                  <h2 class="section-title mt-2">Token</h2>
+                </div>
+                <span class="action-tag">owner + usuario</span>
+              </div>
+              <div class="space-y-4">
+                <label class="field-group">
+                  <span class="field-label">Mint de STK</span>
+                  <input id="mintTokenAmountInput" type="number" min="0" step="0.01" value="100" class="field-input" />
+                </label>
+                <button id="mintTokenButton" class="btn-primary">Mintar STK para mim</button>
+                <label class="field-group">
+                  <span class="field-label">Aprovar stake</span>
+                  <input id="approveAmountInput" type="number" min="0" step="0.01" value="10" class="field-input" />
+                </label>
+                <button id="approveButton" class="btn-secondary">Aprovar STK</button>
+              </div>
+            </article>
+
+            <article class="glass-panel action-card rounded-[1.75rem] border border-white/10 p-4 shadow-panel sm:p-6 xl:col-span-5">
+              <div class="mb-5 flex items-start justify-between gap-4">
+                <div>
+                  <p class="section-kicker text-mint">Etapa 2</p>
+                  <h2 class="section-title mt-2">Staking</h2>
+                </div>
+                <span class="action-tag">stake e reward</span>
+              </div>
+              <div class="space-y-4">
+                <label class="field-group">
+                  <span class="field-label">Valor para stake</span>
+                  <input id="stakeAmountInput" type="number" min="0" step="0.01" value="10" class="field-input" />
+                </label>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <button id="stakeButton" class="btn-primary">Fazer stake</button>
+                  <button id="withdrawButton" class="btn-secondary">Sacar stake</button>
+                </div>
+                <button id="claimRewardButton" class="btn-ghost">Claim reward</button>
+              </div>
+            </article>
+
+            <div class="space-y-6 xl:col-span-12 xl:flex xl:justify-between xl:space-y-0">
+              <article class="glass-panel action-card rounded-[1.75rem] border border-white/10 p-4 shadow-panel sm:p-6 xl:w-[49%]">
+                <div class="mb-5 flex items-start justify-between gap-4">
+                  <div>
+                    <p class="section-kicker text-amber">Etapa 3</p>
+                    <h2 class="section-title mt-2">Participation NFT</h2>
+                  </div>
+                  <span class="action-tag">owner</span>
+                </div>
+                <p class="mb-4 text-sm leading-6 text-white/60">
+                  O NFT funciona como um selo de participacao. O mint continua restrito ao owner do contrato.
+                </p>
+                <button id="mintNftButton" class="btn-primary">Mintar NFT para mim</button>
+              </article>
+
+              <article class="glass-panel action-card rounded-[1.75rem] border border-white/10 p-4 shadow-panel sm:p-6 xl:w-[49%]">
+                <div class="mb-5 flex items-start justify-between gap-4">
+                  <div>
+                    <p class="section-kicker text-mint">Etapa 4</p>
+                    <h2 class="section-title mt-2">Governanca</h2>
+                  </div>
+                  <span class="action-tag">criar e votar</span>
+                </div>
+                <div class="space-y-4">
+                  <label class="field-group">
+                    <span class="field-label">Descricao da proposta</span>
+                    <input id="proposalDescriptionInput" type="text" placeholder="Ex: aumentar rewards" class="field-input" />
+                  </label>
+                  <button id="createProposalButton" class="btn-primary">Criar proposta</button>
+                  <label class="field-group">
+                    <span class="field-label">ID da proposta</span>
+                    <input id="proposalIdInput" type="number" min="1" step="1" value="1" class="field-input" />
+                  </label>
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <button id="voteButton" class="btn-secondary">Votar</button>
+                    <button id="loadProposalButton" class="btn-ghost">Ver proposta</button>
+                  </div>
+                  <div class="proposal-box rounded-[1.25rem] p-4 text-sm leading-6 text-white/70" id="proposalDetails">Nenhuma proposta carregada.</div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <aside class="space-y-6">
+          <!-- Painel lateral de deploy -->
+          <section class="glass-panel rounded-[1.75rem] border border-white/10 p-4 shadow-panel sm:p-6">
+            <div class="mb-5 flex items-start justify-between gap-4">
+              <div class="section-header">
+                <p class="section-kicker text-amber">Deploy opcional</p>
+                <h2 class="section-title mt-2">Deploy via MetaMask</h2>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <label class="field-group">
+                <span class="field-label">Mint inicial de STK para deployer</span>
+                <input id="initialMintInput" type="number" min="0" step="0.01" value="1000" class="field-input" />
+              </label>
+              <label class="field-group">
+                <span class="field-label">Periodo de votacao em segundos</span>
+                <input id="votingPeriodInput" type="number" min="60" step="60" value="259200" class="field-input" />
+              </label>
+              <button id="deployContractsButton" class="btn-primary">Deployar protocolo</button>
+              <p class="text-sm leading-6 text-white/55">
+                Esse fluxo continua disponivel para redeploy rapido pela MetaMask, sem depender da PRIVATE_KEY no terminal.
+              </p>
+            </div>
+          </section>
+
+          <!-- Log e observabilidade de transacoes -->
+          <section class="glass-panel rounded-[1.75rem] border border-white/10 p-4 shadow-panel sm:p-6">
+            <div class="mb-5 flex items-start justify-between gap-4">
+              <div class="section-header">
+                <p class="section-kicker text-mint">Observabilidade</p>
+                <h2 class="section-title mt-2">Log operacional</h2>
+              </div>
+              <button id="clearLogButton" class="btn-ghost px-4 py-2 text-xs">Limpar</button>
+            </div>
+            <pre id="logOutput" class="log-shell">Frontend pronto. Conecte a carteira para iniciar.</pre>
+          </section>
+
+          <!-- Cena decorativa 3D para ocupar a coluna lateral -->
+          <section aria-hidden="true" class="glass-panel relative overflow-hidden rounded-[1.75rem] border border-white/10 shadow-panel min-h-[300px] sm:min-h-[340px]">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_22%,rgba(253,165,67,0.14),transparent_24%),radial-gradient(circle_at_78%_18%,rgba(23,198,155,0.12),transparent_22%),radial-gradient(circle_at_50%_100%,rgba(169,4,72,0.16),transparent_34%)]"></div>
+            <div class="absolute inset-x-10 bottom-7 h-10 rounded-full bg-black/35 blur-2xl"></div>
+
+            <div class="absolute left-[14%] bottom-[16%] h-28 w-24 animate-stackDrift [transform-style:preserve-3d]">
+              <div class="absolute bottom-0 left-0 h-12 w-20 rounded-full border border-white/10 bg-[radial-gradient(circle_at_35%_28%,rgba(255,255,255,0.74),rgba(255,255,255,0)_20%),linear-gradient(145deg,#fff2bc_0%,#fda543_42%,#fb3640_82%,#a90448_100%)] shadow-[0_16px_30px_rgba(251,54,64,0.18)]"></div>
+              <div class="absolute bottom-4 left-3 h-12 w-20 rounded-full border border-white/10 bg-[radial-gradient(circle_at_35%_28%,rgba(255,255,255,0.74),rgba(255,255,255,0)_20%),linear-gradient(145deg,#fff2bc_0%,#fda543_42%,#fb3640_82%,#a90448_100%)] shadow-[0_16px_30px_rgba(251,54,64,0.18)]"></div>
+              <div class="absolute bottom-8 left-6 h-12 w-20 rounded-full border border-white/10 bg-[radial-gradient(circle_at_35%_28%,rgba(255,255,255,0.74),rgba(255,255,255,0)_20%),linear-gradient(145deg,#fff2bc_0%,#fda543_42%,#fb3640_82%,#a90448_100%)] shadow-[0_16px_30px_rgba(251,54,64,0.18)]"></div>
+            </div>
+
+            <div class="absolute right-[10%] bottom-[18%] h-32 w-28 animate-stackDriftRight [transform-style:preserve-3d]">
+              <div class="absolute bottom-0 right-0 h-12 w-20 rounded-full border border-white/10 bg-[radial-gradient(circle_at_35%_28%,rgba(255,255,255,0.74),rgba(255,255,255,0)_20%),linear-gradient(145deg,#effff9_0%,#17c69b_38%,#118d70_78%,#0a5645_100%)] shadow-[0_16px_30px_rgba(23,198,155,0.18)]"></div>
+              <div class="absolute bottom-4 right-3 h-12 w-20 rounded-full border border-white/10 bg-[radial-gradient(circle_at_35%_28%,rgba(255,255,255,0.74),rgba(255,255,255,0)_20%),linear-gradient(145deg,#effff9_0%,#17c69b_38%,#118d70_78%,#0a5645_100%)] shadow-[0_16px_30px_rgba(23,198,155,0.18)]"></div>
+              <div class="absolute bottom-8 right-6 h-12 w-20 rounded-full border border-white/10 bg-[radial-gradient(circle_at_35%_28%,rgba(255,255,255,0.74),rgba(255,255,255,0)_20%),linear-gradient(145deg,#effff9_0%,#17c69b_38%,#118d70_78%,#0a5645_100%)] shadow-[0_16px_30px_rgba(23,198,155,0.18)]"></div>
+              <div class="absolute bottom-12 right-9 h-12 w-20 rounded-full border border-white/10 bg-[radial-gradient(circle_at_35%_28%,rgba(255,255,255,0.74),rgba(255,255,255,0)_20%),linear-gradient(145deg,#effff9_0%,#17c69b_38%,#118d70_78%,#0a5645_100%)] shadow-[0_16px_30px_rgba(23,198,155,0.18)]"></div>
+            </div>
+
+            <div class="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber/20 blur-3xl animate-coinGlow"></div>
+            <div class="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-mint/30 blur-2xl animate-coinGlow [animation-delay:0.8s]"></div>
+            <div class="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/8"></div>
+            <div class="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.05]"></div>
+
+            <div class="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 animate-coinFloat [transform-style:preserve-3d]">
+              <div class="absolute left-1/2 top-1/2 h-40 w-40 animate-coinSpin [transform-style:preserve-3d]">
+                <div class="absolute inset-0 rounded-full border border-white/15 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.85),rgba(255,255,255,0)_20%),linear-gradient(145deg,#fff1bf_0%,#fda543_45%,#fb3640_80%,#a90448_100%)] shadow-[0_28px_60px_rgba(251,54,64,0.28)]"></div>
+                <div class="absolute inset-[10px] rounded-full border border-white/25 bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.5),rgba(255,255,255,0)_32%),linear-gradient(145deg,rgba(255,255,255,0.16),rgba(255,255,255,0.02))] backdrop-blur-sm"></div>
+                <div class="absolute inset-[24px] rounded-full border border-white/10"></div>
+                <div class="absolute inset-[15px] rounded-full border border-mint/30 shadow-[0_0_30px_rgba(23,198,155,0.18)]"></div>
+                <div class="absolute inset-y-[18px] left-1/2 w-4 -translate-x-1/2 rounded-full bg-gradient-to-b from-white/0 via-white/35 to-white/0 blur-[1px]"></div>
+                <div class="absolute inset-x-[18px] top-1/2 h-4 -translate-y-1/2 rounded-full bg-gradient-to-r from-white/0 via-white/30 to-white/0 blur-[1px]"></div>
+                <div class="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,rgba(23,198,155,0.18),transparent_20%,transparent_52%,rgba(253,165,67,0.22),transparent_72%,rgba(23,198,155,0.12))] blur-[2px]"></div>
+                <div class="absolute inset-0 rounded-full [transform:translateZ(-10px)] bg-[linear-gradient(145deg,#7a0735,#530421)]"></div>
+                <div class="absolute left-1/2 top-1/2 h-40 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[linear-gradient(180deg,#f8d576,#c56b14)] [transform:rotateY(90deg)] shadow-[0_0_16px_rgba(253,165,67,0.2)]"></div>
+                <div class="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[radial-gradient(circle,rgba(23,198,155,0.18),rgba(255,255,255,0.04))] backdrop-blur-sm shadow-[0_0_24px_rgba(23,198,155,0.18)]"></div>
+                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-xl font-bold uppercase tracking-[0.22em] text-white/95 animate-runePulse">WEB3</div>
+              </div>
+            </div>
+
+            <div class="absolute left-[18%] top-[26%] h-8 w-8 rounded-full bg-white/20 blur-sm"></div>
+            <div class="absolute right-[18%] bottom-[22%] h-10 w-10 rounded-full bg-mint/20 blur-md"></div>
+            <div class="absolute right-[22%] top-[24%] h-14 w-6 rounded-full border border-white/10 bg-gradient-to-b from-amber/90 to-ember/35 [transform:rotate(22deg)] shadow-[0_14px_24px_rgba(253,165,67,0.16)]"></div>
+            <div class="absolute left-[20%] bottom-[18%] h-12 w-5 rounded-full border border-white/10 bg-gradient-to-b from-white/70 to-amber/40 [transform:rotate(-18deg)] shadow-[0_14px_24px_rgba(255,255,255,0.1)]"></div>
+            <div class="absolute right-[28%] top-[18%] h-3 w-20 rounded-full bg-mint/25 blur-md"></div>
+            <div class="absolute left-[24%] top-[18%] h-3 w-14 rounded-full bg-amber/20 blur-md"></div>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+    <script src="/frontend/config.js"></script>
+    <script src="/frontend/app.js"></script>
+  </body>
+</html>

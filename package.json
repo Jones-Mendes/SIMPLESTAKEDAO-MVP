@@ -1,0 +1,35 @@
+{
+  "name": "simplestakedao",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "audit": "node scripts/run-audits.js",
+    "audit:hardhat": "hardhat test",
+    "audit:slither": "node scripts/run-slither.js",
+    "audit:mythril:setup": "py -3.12 -m venv .venv-mythril && .venv-mythril\\Scripts\\python.exe -m pip install --upgrade pip && .venv-mythril\\Scripts\\python.exe -m pip install mythril",
+    "audit:mythril": "node scripts/run-mythril.js",
+    "deploy:local": "hardhat run scripts/deploy.js --network hardhat",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "interact:sepolia": "hardhat run scripts/interact.js --network sepolia",
+    "frontend:start": "node frontend/server.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.0.2"
+  },
+  "description": "SimpleStakeDAO e um protocolo minimo que incentiva participacao:\r - Usuarios recebem um token utilitario (ERC-20)\r - Fazem stake para ganhar recompensas\r - Recebem um NFT como prova de participacao\r - Votam em propostas simples (DAO)\r - A recompensa ajusta com o preco ETH/USD via oraculo",
+  "main": "hardhat.config.js",
+  "directories": {
+    "test": "test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
